@@ -41,7 +41,7 @@ export const CARS = [
   {
     id: 'comet',
     name: 'COMET',
-    blurb: 'Balanced — quick everywhere, forgiving nowhere in particular.',
+    blurb: 'Balanced all-rounder.',
     color: '#19b8a6',
     dark: '#0e7d72',
     topSpeed: 540,
@@ -51,7 +51,7 @@ export const CARS = [
   {
     id: 'falcon',
     name: 'FALCON',
-    blurb: 'Fastest on the straights, loosest in the corners. Brake early.',
+    blurb: 'Fastest straights, loosest corners.',
     color: '#f5a623',
     dark: '#b97a10',
     topSpeed: 595,
@@ -61,7 +61,7 @@ export const CARS = [
   {
     id: 'bulwark',
     name: 'BULWARK',
-    blurb: 'Grips like it is bolted down. Slower top end, kinder mistakes.',
+    blurb: 'Grips hard, forgives mistakes.',
     color: '#8b6fd8',
     dark: '#6246a8',
     topSpeed: 495,
