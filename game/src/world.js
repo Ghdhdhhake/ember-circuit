@@ -39,7 +39,7 @@ export function createRace(seed, carIndex) {
   const playerDef = CARS[carIndex];
   const player = createCar(playerDef, RIVAL_COUNT, track);
   const rivals = RIVALS.map((def, i) => {
-    const car = createCar({ ...def, topSpeed: 525 * def.skill, accelFactor: 1, gripFactor: 1 }, i, track);
+    const car = createCar({ ...def, topSpeed: 548 * def.skill, accelFactor: 1, gripFactor: 1 }, i, track);
     car.laneOffset = rivalOffset(i, random);
     car.skill = def.skill;
     return car;
@@ -119,7 +119,7 @@ export function startRace(race) {
   const player = createCar(CARS[race.carIndex], RIVAL_COUNT, track);
   Object.assign(race.player, player);
   race.rivals = RIVALS.map((def, i) => {
-    const car = createCar({ ...def, topSpeed: 525 * def.skill, accelFactor: 1, gripFactor: 1 }, i, track);
+    const car = createCar({ ...def, topSpeed: 548 * def.skill, accelFactor: 1, gripFactor: 1 }, i, track);
     car.laneOffset = rivalOffset(i, race.random);
     car.skill = def.skill;
     return car;
@@ -142,7 +142,7 @@ export function startRace(race) {
   for (const car of race.cars) {
     car.lapStartMs = 0;
     car._lapMark = Math.floor(car.progress / race.track.length);
-    car._prevSample = 0;
+    car._prevSample = car.sample;
     car.finished = false;
     car.finishTime = 0;
   }

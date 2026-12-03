@@ -30,7 +30,9 @@ export function driveCar(car, track, offset, skill, leaderProgress) {
   const steer = Math.max(-1, Math.min(1, diff * 2.2));
 
   // How fast the road ahead allows: scan the curvature in front and brake
-  // before the corner, not in it — the same rule a good player learns.
+  // before the corner, not in it — the same rule a good player learns. A
+  // corner of radius R allows about sqrt(900 / curvature) before the grip
+  // gives up, so the hairpin is a braking zone and the sweeper is flat.
   let worst = 0;
   const scan = Math.floor(look * 1.6);
   for (let d = 0; d < scan; d += 24) {
@@ -38,7 +40,7 @@ export function driveCar(car, track, offset, skill, leaderProgress) {
     if (c > worst) worst = c;
   }
   let cornerTop = car.topSpeed;
-  if (worst > 0.0004) cornerTop = Math.min(cornerTop, 430 / (1 + worst * 2600));
+  if (worst > 0.0004) cornerTop = Math.min(cornerTop, Math.sqrt(900 / worst));
   let top = Math.min(car.topSpeed, cornerTop) * skill;
   const gap = leaderProgress - car.progress;
   if (gap > AI.rubberBandDistance) top *= 1 + AI.rubberBandFactor;

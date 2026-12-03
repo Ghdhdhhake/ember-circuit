@@ -47,17 +47,27 @@ function resample() {
     const p3 = CONTROL[(i + 2) % n];
     for (let step = 0; step < 24; step += 1) fine.push(catmullRom(p0, p1, p2, p3, step / 24));
   }
+  // Emit a point every SPACING units, interpolating along each fine segment
+  // and carrying the remainder, so the spacing is exact, not "about a step".
   const points = [fine[0]];
+  let prev = fine[0];
   let carried = 0;
   for (let i = 1; i < fine.length; i += 1) {
-    const prev = fine[i - 1];
     const cur = fine[i];
-    const gap = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
-    carried += gap;
-    if (carried >= SPACING) {
-      points.push(cur);
+    let seg = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    let sx = prev[0];
+    let sy = prev[1];
+    while (carried + seg >= SPACING) {
+      const need = SPACING - carried;
+      const t = need / seg;
+      sx += (cur[0] - sx) * t;
+      sy += (cur[1] - sy) * t;
+      points.push([sx, sy]);
+      seg -= need;
       carried = 0;
     }
+    carried += seg;
+    prev = cur;
   }
   return points;
 }
@@ -92,14 +102,14 @@ export function createTrack() {
     const next = pts[(i + 1) % count];
     const prev = pts[(i - 1 + count) % count];
     angles[i] = Math.atan2(next[1] - prev[1], next[0] - prev[0]);
-    const ahead = pts[(i + 8) % count];
-    const behind = pts[(i - 8 + count) % count];
+    const ahead = pts[(i + 10) % count];
+    const behind = pts[(i - 10 + count) % count];
     const a1 = Math.atan2(ahead[1] - pts[i][1], ahead[0] - pts[i][0]);
     const a0 = Math.atan2(pts[i][1] - behind[1], pts[i][0] - behind[0]);
     let turn = a1 - a0;
     while (turn > Math.PI) turn -= 2 * Math.PI;
     while (turn < -Math.PI) turn += 2 * Math.PI;
-    curves[i] = turn / (16 * SPACING);
+    curves[i] = turn / (20 * SPACING);
   }
   for (let i = 0; i < count; i += 1) {
     const next = pts[(i + 1) % count];

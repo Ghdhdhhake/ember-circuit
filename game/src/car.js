@@ -23,7 +23,10 @@ export function createCar(def, slot, track) {
     vy: 0,
     speed: 0,
     progress: -back,
-    sample: 0,
+    // The grid sits behind the start line, so the nearest sample is near
+    // the loop's end, not at index 0: start the search there, or the car
+    // tracks the wrong end of the track and drives off it.
+    sample: track.indexAt(-back),
     offTrack: false,
     drifting: false,
     lap: 0,
@@ -77,8 +80,8 @@ export function stepCar(car, input, dt, track) {
 
   // Steering turns the nose; it bites hardest at middling speed and almost
   // nothing when parked, and a handbrake turn swings it round faster.
-  const steerAuthority = 1 / (1 + PHYSICS.steerFalloff * forwardSpeed * forwardSpeed);
-  const turn = input.steer * PHYSICS.steerRate * steerAuthority * (input.handbrake ? 1.5 : 1);
+  const steerAngle = (PHYSICS.maxSteer / (1 + Math.abs(forwardSpeed) / PHYSICS.steerSpeed)) * (input.handbrake ? 1.5 : 1);
+  const turn = input.steer * (forwardSpeed / PHYSICS.wheelbase) * Math.tan(steerAngle);
   car.angle = wrapAngle(car.angle + turn * dt * (forwardSpeed >= 0 ? 1 : -1));
 
   // Rebuild the velocity from the new nose direction, then let the surface
@@ -102,7 +105,6 @@ export function stepCar(car, input, dt, track) {
   const after = track.nearest(car.x, car.y, car.sample);
   car.sample = after.index;
   if (after.distance > track.halfWidth + RUNOFF) {
-    const a = track.angles[after.index];
     const backX = track.xs[after.index] - car.x;
     const backY = track.ys[after.index] - car.y;
     const len = Math.hypot(backX, backY) || 1;
@@ -112,7 +114,6 @@ export function stepCar(car, input, dt, track) {
     car.vx *= 0.55;
     car.vy *= 0.55;
     car.speed *= 0.55;
-    void a;
   }
 
   // Progress along the loop, from the sample index, wrapped so a car never

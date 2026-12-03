@@ -26,8 +26,12 @@ export const PHYSICS = {
   accel: 430,
   brake: 760,
   reverseTop: 140,
-  steerRate: 2.9,
-  steerFalloff: 0.0016,
+  // Steering is a bicycle model: the nose turns at speed / wheelbase times
+  // the front-wheel angle, and the fastest wheel angle shrinks with speed,
+  // so a hairpin still turns at 300 and a straight stays calm at 500.
+  wheelbase: 48,
+  maxSteer: 0.6,
+  steerSpeed: 260,
   gripTarmac: 7.5,
   gripGrass: 2.6,
   gripHandbrake: 1.4,

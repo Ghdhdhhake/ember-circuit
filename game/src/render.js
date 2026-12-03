@@ -329,11 +329,11 @@ export function createRenderer(canvas) {
     panel(VIEW_W - 218, VIEW_H - 108, 202, 92);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 56px system-ui, sans-serif';
-    ctx.fillText(String(kmh), VIEW_W - 66, VIEW_H - 44);
-    ctx.font = 'bold 18px system-ui, sans-serif';
+    ctx.font = 'bold 52px system-ui, sans-serif';
+    ctx.fillText(String(kmh), VIEW_W - 92, VIEW_H - 44);
+    ctx.font = 'bold 16px system-ui, sans-serif';
     ctx.fillStyle = '#9fb0c3';
-    ctx.fillText('km/h', VIEW_W - 30, VIEW_H - 44);
+    ctx.fillText('km/h', VIEW_W - 28, VIEW_H - 44);
     if (race.player.drifting) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#f5a623';
@@ -486,7 +486,7 @@ export function createRenderer(canvas) {
       ctx.fillText(row.isPlayer ? `${row.name}  (YOU)` : row.name, x0 + 106, y);
       ctx.textAlign = 'right';
       ctx.font = '20px system-ui, sans-serif';
-      ctx.fillText(row.finished ? formatTime(row.timeMs) : `+${Math.round(row.gapProgress / 10) / 10} m behind`, x0 + w - 36, y);
+      ctx.fillText(row.finished ? formatTime(row.timeMs) : `+${(row.gapProgress / 10).toFixed(1)} m behind`, x0 + w - 36, y);
     });
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
@@ -512,9 +512,11 @@ export function createRenderer(canvas) {
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
       if (screen === SCREEN_TITLE) {
         const b = race.track.bounds;
-        const scale = Math.min(VIEW_W / (b.maxX - b.minX + 320), VIEW_H / (b.maxY - b.minY + 320));
+        // Frame the whole loop plus the grandstand above the start straight.
+        const top = Math.min(b.minY, 150);
+        const scale = Math.min(VIEW_W / (b.maxX - b.minX + 320), VIEW_H / (b.maxY - top + 320));
         const cx = (b.minX + b.maxX) / 2;
-        const cy = (b.minY + b.maxY) / 2;
+        const cy = (top + b.maxY) / 2;
         ctx.setTransform(scale, 0, 0, scale, VIEW_W / 2 - cx * scale, VIEW_H / 2 - cy * scale);
         drawWorld(race);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
